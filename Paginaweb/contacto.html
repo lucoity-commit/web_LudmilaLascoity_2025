@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto — Y2K Shop</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles_contacto.css">
+</head>
+
+<body>
+
+<div class="aero-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<nav class="navbar-glass" id="navbar">
+    <a href="index.html" class="brand"><span class="brand-dot"></span>Y2K Shop</a>
+    <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="productos.html">Productos</a>
+        <a href="nosotros.html">Nosotros</a>
+        <a href="contacto.html" class="active">Contacto</a>
+    </div>
+</nav>
+
+<header class="contacto-header">
+    <span class="eyebrow reveal">✦ Contacto</span>
+    <h1 class="reveal">Hablemos</h1>
+    <p class="reveal">¿Dudas con un pedido, una prenda o una colaboración? Elegí tu canal favorito o mandanos un mensaje directo.</p>
+</header>
+
+<section class="contacto-grid">
+
+    <div class="info-window glass aero-window reveal">
+        <div class="aero-titlebar">
+            <span class="titlebar-dots"><span></span><span></span><span></span></span>
+            <span class="titlebar-label">datos_contacto.exe</span>
+        </div>
+        <div class="aero-body">
+            <ul class="info-list">
+                <li><span class="info-icon">✉️</span><div><strong>Email</strong><p>hola@y2kshop.com</p></div></li>
+                <li><span class="info-icon">💬</span><div><strong>WhatsApp</strong><p>+54 9 341 000-0000</p></div></li>
+                <li><span class="info-icon">📍</span><div><strong>Showroom</strong><p>Rosario, Santa Fe — con cita previa</p></div></li>
+                <li><span class="info-icon">🕒</span><div><strong>Horario</strong><p>Lun a vie, 10 a 18hs</p></div></li>
+            </ul>
+            <div class="social-strip social-strip--inline">
+                <a href="#" class="glass social-pill">📸 Instagram</a>
+                <a href="#" class="glass social-pill">🎵 TikTok</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-column reveal">
+        <button class="btn-glass" id="openBtn">✦ Abrir formulario de contacto</button>
+
+        <div class="contact-window glass aero-window" id="contactWindow">
+            <div class="aero-titlebar">
+                <span class="titlebar-dots"><span></span><span></span><span></span></span>
+                <span class="titlebar-label">nuevo_mensaje.exe</span>
+                <button class="modal-close" id="closeContactBtn" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="aero-body">
+                <p>Contanos qué necesitás, te respondemos a la brevedad.</p>
+
+                <form id="formContacto">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" id="nombre" required>
+
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required>
+
+                    <label for="mensaje">Mensaje</label>
+                    <textarea id="mensaje" rows="4" required></textarea>
+
+                    <button type="submit" class="btn-glass send-btn">Enviar mensaje</button>
+                </form>
+
+                <div class="sending" id="sendingMsg">✦ Enviando mensaje…</div>
+                <div class="enviado" id="sentMsg">✔ Mensaje enviado con éxito</div>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<section class="faq-container">
+    <h3 class="section-title reveal">Preguntas frecuentes</h3>
+    <div class="faq-list">
+        <details class="faq-item glass reveal">
+            <summary>¿Cuánto tarda el envío?</summary>
+            <p>Entre 2 y 5 días hábiles según la localidad, con seguimiento incluido.</p>
+        </details>
+        <details class="faq-item glass reveal">
+            <summary>¿Puedo cambiar una prenda?</summary>
+            <p>Sí, tenés 30 días desde que la recibís para cambiarla sin costo.</p>
+        </details>
+        <details class="faq-item glass reveal">
+            <summary>¿Qué medios de pago aceptan?</summary>
+            <p>Tarjetas de crédito/débito, transferencia y billeteras virtuales, hasta en 3 cuotas sin interés.</p>
+        </details>
+    </div>
+</section>
+
+<footer class="footer">
+    <p>© 2026 Y2K Shop · Diseño con onda</p>
+</footer>
+
+<script src="glass.js"></script>
+<script>
+    const openBtn = document.getElementById('openBtn');
+    const closeContactBtn = document.getElementById('closeContactBtn');
+    const contactWindow = document.getElementById('contactWindow');
+    const sendingMsg = document.getElementById('sendingMsg');
+    const sentMsg = document.getElementById('sentMsg');
+    const form = document.getElementById('formContacto');
+
+    openBtn.addEventListener('click', () => {
+        contactWindow.classList.add('show');
+    });
+
+    closeContactBtn.addEventListener('click', () => {
+        contactWindow.classList.remove('show');
+        sendingMsg.style.display = 'none';
+        sentMsg.style.display = 'none';
+        form.style.display = 'block';
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        form.style.display = 'none';
+        sendingMsg.style.display = 'block';
+
+        setTimeout(() => {
+            sendingMsg.style.display = 'none';
+            sentMsg.style.display = 'block';
+        }, 1500);
+    });
+</script>
+</body>
+</html>
