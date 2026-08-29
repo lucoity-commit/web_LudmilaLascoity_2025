@@ -1,0 +1,135 @@
+.nosotros-container {
+    max-width: 780px;
+    margin: 60px auto 0;
+    padding: 0 20px;
+    text-align: center;
+}
+
+.nosotros-card .aero-body {
+    padding: 40px 40px 44px;
+}
+
+.nosotros-card p.texto {
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+}
+
+.gif-container {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+}
+
+.gif-retro {
+    width: 240px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--glass-shadow);
+}
+
+/* =====================================================
+   VALORES
+===================================================== */
+.valores-container {
+    max-width: 1100px;
+    margin: 70px auto 0;
+    padding: 0 20px;
+}
+
+.valores-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.valor-card .aero-body {
+    padding: 26px 24px;
+    text-align: left;
+}
+
+.valor-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, rgba(139,123,255,0.18), rgba(255,143,216,0.18));
+    color: var(--violet-strong);
+    font-size: 16px;
+    margin-bottom: 14px;
+}
+
+.valor-card h4 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.valor-card p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}
+
+/* =====================================================
+   HISTORIA / TIMELINE
+===================================================== */
+.historia-container {
+    max-width: 780px;
+    margin: 80px auto 0;
+    padding: 0 20px;
+}
+
+.historia-window .aero-body {
+    padding: 34px 40px;
+}
+
+.timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.timeline li {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    gap: 18px;
+    align-items: baseline;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed rgba(139, 123, 255, 0.25);
+}
+
+.timeline li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.timeline-year {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--violet-strong);
+}
+
+.timeline li p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}
+
+/* social-strip / social-pill: ver styles.css (compartido entre páginas) */
+
+@media (max-width: 900px) {
+    .valores-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+    .nosotros-card .aero-body { padding: 28px 22px 34px; }
+    .gif-retro { width: 80%; }
+    .historia-window .aero-body { padding: 26px 22px; }
+    .timeline li { grid-template-columns: 56px 1fr; gap: 12px; }
+}

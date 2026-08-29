@@ -1,0 +1,897 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+/* =====================================================
+   TOKENS
+===================================================== */
+:root {
+  --ink: #12131a;
+  --ink-soft: #4a4b57;
+  --mist: #f3f5fa;
+  --violet: #8b7bff;
+  --violet-strong: #6a56ff;
+  --aqua: #5eead4;
+  --pink: #ff8fd8;
+
+  --glass-fill: rgba(255, 255, 255, 0.42);
+  --glass-fill-strong: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-shadow: 0 8px 32px rgba(80, 70, 150, 0.16);
+
+  /* --- vidrio Aero: bisel de luz arriba / sombra tinte abajo --- */
+  --bevel-hi: rgba(255, 255, 255, 0.95);
+  --bevel-lo: rgba(90, 70, 170, 0.22);
+  --titlebar-grad: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(214, 204, 255, 0.55) 55%, rgba(200, 186, 255, 0.32) 100%);
+
+  --radius-lg: 28px;
+  --radius-md: 20px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--mist);
+  color: var(--ink);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+p { margin: 0; }
+
+a { color: inherit; }
+
+/* =====================================================
+   FONDO ANIMADO — BLOBS DE VIDRIO
+===================================================== */
+.aero-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.blob-1 {
+  width: 480px; height: 480px;
+  top: -120px; left: -100px;
+  background: radial-gradient(circle at 30% 30%, var(--violet), transparent 70%);
+  animation: driftA 22s ease-in-out infinite alternate;
+}
+
+.blob-2 {
+  width: 420px; height: 420px;
+  top: 30%; right: -140px;
+  background: radial-gradient(circle at 60% 40%, var(--pink), transparent 70%);
+  animation: driftB 26s ease-in-out infinite alternate;
+}
+
+.blob-3 {
+  width: 380px; height: 380px;
+  bottom: -140px; left: 20%;
+  background: radial-gradient(circle at 50% 50%, var(--aqua), transparent 70%);
+  animation: driftC 30s ease-in-out infinite alternate;
+}
+
+@keyframes driftA {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(60px, 80px) scale(1.15); }
+}
+@keyframes driftB {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-70px, 40px) scale(1.1); }
+}
+@keyframes driftC {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(50px, -60px) scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob { animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* =====================================================
+   GLASS SURFACE BASE + DESTELLO ESPECULAR (firma visual)
+===================================================== */
+.glass {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.28) 45%, rgba(255,255,255,0.4) 100%),
+    var(--glass-fill);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 1px 0 var(--bevel-hi),
+    inset 0 -14px 24px -12px var(--bevel-lo),
+    var(--glass-shadow);
+  overflow: hidden;
+}
+
+/* casquete curvo de luz arriba: la firma clásica del Aero glass */
+.glass::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 52%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.08) 100%);
+  border-radius: var(--radius-lg) var(--radius-lg) 50% 50% / var(--radius-lg) var(--radius-lg) 100% 100%;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255,255,255,0.6) 45%,
+    transparent 100%
+  );
+  transform: skewX(-15deg);
+  transition: left 0.7s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.glass:hover::before {
+  left: 130%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass::before { transition: none; display: none; }
+}
+
+/* =====================================================
+   AERO WINDOW — firma visual: paneles con titlebar tipo SO
+===================================================== */
+.aero-window {
+  padding: 0 !important;
+}
+
+.aero-titlebar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--titlebar-grad);
+  border-bottom: 1px solid rgba(255,255,255,0.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+.titlebar-dots {
+  display: flex;
+  gap: 6px;
+  margin-right: 4px;
+}
+
+.titlebar-dots span {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  display: block;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 1px 2px rgba(0,0,0,0.15);
+}
+
+.titlebar-dots span:nth-child(1) { background: radial-gradient(circle at 35% 30%, #ffd0ec, var(--pink)); }
+.titlebar-dots span:nth-child(2) { background: radial-gradient(circle at 35% 30%, #d8f9ee, var(--aqua)); }
+.titlebar-dots span:nth-child(3) { background: radial-gradient(circle at 35% 30%, #e6e0ff, var(--violet)); }
+
+.titlebar-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+}
+
+.aero-window .aero-body {
+  position: relative;
+  z-index: 1;
+  padding: 40px 44px;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--ink-soft);
+  transition: color 0.2s ease;
+}
+
+.modal-close:hover {
+  color: var(--ink);
+}
+
+.aero-titlebar .modal-close {
+  margin-left: auto;
+}
+
+/* =====================================================
+   SOCIAL STRIP (compartido: nosotros + contacto)
+===================================================== */
+.social-strip {
+  max-width: 780px;
+  margin: 50px auto 0;
+  padding: 0 20px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.social-pill {
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.2s ease;
+}
+
+.social-pill:hover {
+  transform: translateY(-2px);
+}
+
+/* =====================================================
+   NAV FLOTANTE
+===================================================== */
+.navbar-glass {
+  position: sticky;
+  top: 16px;
+  z-index: 500;
+  max-width: 1100px;
+  margin: 16px auto 0;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius-pill);
+  background: var(--glass-fill-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: box-shadow 0.3s ease;
+}
+
+.navbar-glass.scrolled {
+  box-shadow: 0 12px 40px rgba(80, 70, 150, 0.24);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--ink);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--violet), var(--pink));
+  box-shadow: 0 0 12px var(--violet);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-links a:hover {
+  background: rgba(139, 123, 255, 0.14);
+  color: var(--violet-strong);
+}
+
+.nav-links a.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* =====================================================
+   BOTONES
+===================================================== */
+.btn-glass {
+  position: relative;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(160deg, var(--violet) 0%, var(--violet-strong) 55%, #5a46e6 100%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.55),
+    inset 0 -6px 10px -4px rgba(40, 20, 90, 0.35),
+    0 6px 20px rgba(139, 123, 255, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-glass::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 55%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.55), transparent);
+  border-radius: var(--radius-pill) var(--radius-pill) 50% 50% / var(--radius-pill) var(--radius-pill) 100% 100%;
+  pointer-events: none;
+}
+
+.btn-glass:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.65),
+    inset 0 -6px 10px -4px rgba(40, 20, 90, 0.35),
+    0 10px 28px rgba(139, 123, 255, 0.5);
+}
+
+.btn-glass:active {
+  transform: translateY(0);
+}
+
+.btn-ghost {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-fill-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--ink);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-ghost:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+/* =====================================================
+   HERO (index)
+===================================================== */
+.hero {
+  max-width: 1100px;
+  margin: 60px auto 0;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.hero-card .aero-body {
+  padding: 40px 44px 48px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--violet-strong);
+  background: rgba(139, 123, 255, 0.12);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  font-size: 42px;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.hero h1 span {
+  background: linear-gradient(135deg, var(--violet-strong), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero p {
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+  max-width: 42ch;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Esfera de vidrio decorativa (eco del sphere de referencia) */
+.hero-orb-wrap {
+  position: relative;
+  height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-orb {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff 0%, var(--pink) 38%, var(--violet) 78%, #6a56ff 100%);
+  box-shadow:
+    inset -20px -20px 50px rgba(0,0,0,0.15),
+    inset 20px 20px 40px rgba(255,255,255,0.5),
+    0 30px 60px rgba(139, 123, 255, 0.35);
+  animation: floatOrb 6s ease-in-out infinite;
+}
+
+@keyframes floatOrb {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-orb { animation: none; }
+}
+
+/* =====================================================
+   GALERÍA (index)
+===================================================== */
+.gallery {
+  max-width: 1100px;
+  margin: 80px auto 0;
+  padding: 0 20px;
+}
+
+.section-title {
+  font-size: 24px;
+  margin-bottom: 22px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.gallery-grid figure {
+  margin: 0;
+  padding: 10px;
+  border-radius: var(--radius-md);
+}
+
+.gallery-grid img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: calc(var(--radius-md) - 8px);
+  display: block;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+.footer {
+  max-width: 1100px;
+  margin: 80px auto 30px;
+  padding: 20px 28px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* =====================================================
+   TOASTS / POPUPS GLASS (reemplaza ventanas Win98)
+===================================================== */
+.toast-layer {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 320px;
+}
+
+.toast {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transform: translateY(20px);
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.toast-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.toast-body p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-size: 16px;
+  margin-left: auto;
+  line-height: 1;
+}
+
+/* Botón flotante dato curioso */
+.fab-glass {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 400;
+  padding: 12px 18px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* =====================================================
+   MARQUEE — cinta Y2K
+===================================================== */
+.marquee-wrap {
+  max-width: 1100px;
+  margin: 40px auto 0;
+  padding: 0 20px;
+}
+
+.marquee {
+  padding: 14px 0;
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  gap: 40px;
+  flex-shrink: 0;
+  animation: marqueeScroll 24s linear infinite;
+  white-space: nowrap;
+}
+
+.marquee-track span {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--violet-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* =====================================================
+   STATS STRIP
+===================================================== */
+.stats {
+  max-width: 1100px;
+  margin: 80px auto 0;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.stat-card .aero-body {
+  padding: 22px 20px;
+  text-align: center;
+}
+
+.stat-num {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  background: linear-gradient(135deg, var(--violet-strong), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+/* =====================================================
+   DESTACADOS (teaser de productos en home)
+===================================================== */
+.destacados {
+  max-width: 1100px;
+  margin: 90px auto 0;
+  padding: 0 20px;
+}
+
+.destacados-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.link-arrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--violet-strong);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link-arrow:hover { text-decoration: underline; }
+
+.destacados-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.destacado-card .aero-body {
+  padding: 14px 14px 18px;
+}
+
+.destacado-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  display: block;
+  margin-bottom: 12px;
+}
+
+.destacado-card h4 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.destacado-card .precio {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--violet-strong);
+  font-weight: 600;
+}
+
+/* =====================================================
+   TESTIMONIOS
+===================================================== */
+.testimonios {
+  max-width: 1100px;
+  margin: 90px auto 0;
+  padding: 0 20px;
+}
+
+.testimonios-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.testimonio-card .aero-body {
+  padding: 22px 22px 20px;
+}
+
+.testimonio-stars {
+  color: var(--pink);
+  font-size: 13px;
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+}
+
+.testimonio-card p.quote {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.testimonio-autor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.testimonio-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  background: linear-gradient(135deg, var(--violet), var(--pink));
+  flex-shrink: 0;
+}
+
+.testimonio-autor span {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* =====================================================
+   NEWSLETTER
+===================================================== */
+.newsletter-wrap {
+  max-width: 1100px;
+  margin: 90px auto 0;
+  padding: 0 20px;
+}
+
+.newsletter .aero-body {
+  padding: 40px 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.newsletter h3 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.newsletter p {
+  color: var(--ink-soft);
+  font-size: 14px;
+  max-width: 38ch;
+}
+
+.newsletter-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.newsletter-form input {
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 12px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,0.6);
+  outline: none;
+  min-width: 220px;
+}
+
+.newsletter-form input:focus {
+  border-color: var(--violet);
+  background: rgba(255,255,255,0.85);
+}
+
+/* =====================================================
+   SCROLL REVEAL
+===================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-orb-wrap { height: 220px; }
+  .hero-orb { width: 180px; height: 180px; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .destacados-grid { grid-template-columns: repeat(2, 1fr); }
+  .testimonios-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .navbar-glass {
+    flex-wrap: wrap;
+    gap: 10px;
+    border-radius: var(--radius-md);
+  }
+  .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; }
+  .hero { margin-top: 30px; }
+  .hero-card .aero-body { padding: 28px 22px 36px; }
+  .hero h1 { font-size: 30px; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .destacados-grid { grid-template-columns: 1fr; }
+  .newsletter .aero-body { padding: 30px 24px; flex-direction: column; align-items: flex-start; }
+  .newsletter-form { width: 100%; }
+  .newsletter-form input { flex: 1; min-width: 0; }
+  .toast-layer { left: 16px; right: 16px; max-width: none; }
+  .fab-glass { left: 16px; bottom: 16px; }
+}
+
+/* ===== Y2K SHOP 2.0 OVERRIDES ===== */
+.navbar-glass{padding:9px 12px 9px 16px;gap:18px}.brand{display:flex;align-items:center;text-decoration:none}.brand img{width:112px;height:42px;object-fit:contain;display:block}.nav-links{display:flex;align-items:center;gap:5px;margin-left:auto}.nav-links a{padding:8px 11px;border-radius:999px;text-decoration:none;font-size:12px;color:var(--ink-soft);transition:.2s}.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.72);color:var(--ink)}.nav-cart{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.55);border-radius:999px;padding:8px 12px;text-decoration:none;cursor:pointer;color:var(--ink);font:600 12px var(--font-body)}.nav-cart span{font-family:var(--font-mono)}.nav-cart-total{color:var(--violet-strong)}
+.hero{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:24px}.hero-logo-wrap{height:100%;min-height:430px;display:flex;align-items:center;justify-content:center}.logo-stage{width:min(100%,470px);height:430px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.hero-logo{width:90%;max-width:430px;object-fit:contain;filter:drop-shadow(0 22px 24px rgba(106,86,255,.2));animation:logoFloat 5s ease-in-out infinite;position:relative;z-index:2}.logo-badge{position:absolute;top:20px;left:20px;z-index:4;font:700 9px var(--font-mono);letter-spacing:.08em;color:var(--violet-strong);background:rgba(255,255,255,.55);padding:7px 10px;border-radius:999px}.logo-caption{position:absolute;bottom:20px;z-index:4;font:10px var(--font-mono);letter-spacing:.08em;color:var(--ink-soft)}.logo-orbit{position:absolute;border:1px solid rgba(139,123,255,.25);border-radius:50%;width:330px;height:180px;transform:rotate(-16deg);z-index:1}.orbit-a{animation:orbit 8s linear infinite}.orbit-b{width:390px;height:230px;transform:rotate(25deg);border-color:rgba(255,143,216,.2);animation:orbitReverse 11s linear infinite}@keyframes logoFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}@keyframes orbit{to{transform:rotate(344deg) rotate(-16deg)}}@keyframes orbitReverse{to{transform:rotate(-335deg) rotate(25deg)}}
+.hero-trust{display:flex;flex-wrap:wrap;gap:12px;color:var(--ink-soft);font-size:10px;font-family:var(--font-mono);margin-top:20px}.hero-trust span{background:rgba(255,255,255,.38);padding:7px 9px;border-radius:999px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}.categories{max-width:1100px;margin:88px auto 0;padding:0 20px}.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.category-card{min-height:150px;padding:18px;display:flex;flex-direction:column;text-decoration:none;transition:.25s}.category-card:hover{transform:translateY(-5px)}.category-card span{font:10px var(--font-mono);color:var(--violet-strong)}.category-card strong{font:700 21px var(--font-display);margin-top:auto}.category-card small{font-size:11px;color:var(--ink-soft);margin-top:3px}.category-card b{margin-top:13px;color:var(--violet-strong)}.destacados{margin-top:88px}.destacado-card{overflow:hidden}.product-image-wrap{position:relative;overflow:hidden}.destacado-card img{width:100%;height:235px;object-fit:cover;display:block;transition:.4s}.destacado-card:hover img{transform:scale(1.04)}.product-info{padding:16px}.product-info h3{font-size:16px}.product-info p{font-size:11px;color:var(--ink-soft);margin:5px 0 11px}.product-info strong{font:700 14px var(--font-mono);color:var(--violet-strong)}.product-link{float:right;font:600 10px var(--font-mono);color:var(--ink-soft);text-decoration:none;margin-top:3px}.product-link:hover{color:var(--violet-strong)}.footer{display:flex;align-items:center;justify-content:space-between;gap:20px}.footer-brand img{width:85px;height:35px;object-fit:contain}.footer-links{display:flex;gap:14px}.footer-links a{font-size:11px;color:var(--ink-soft);text-decoration:none}.footer-links a:hover{color:var(--violet-strong)}body.drawer-open,body.modal-open{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.hero-logo{animation:none}.logo-orbit{animation:none}}@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-logo-wrap{min-height:300px}.logo-stage{height:320px}.category-grid{grid-template-columns:repeat(2,1fr)}.footer{flex-wrap:wrap;justify-content:center}}@media(max-width:640px){.navbar-glass{top:8px;margin:8px 12px;padding:8px;justify-content:center}.brand{width:100%;justify-content:center}.brand img{width:100px;height:38px}.nav-links{width:100%;justify-content:center;overflow:auto}.nav-links a{font-size:11px;padding:7px 8px}.nav-cart{position:absolute;right:8px;top:8px;padding:7px 9px}.nav-cart-total{display:none}.hero{margin-top:28px}.hero-logo-wrap{min-height:250px}.logo-stage{height:270px}.hero-logo{width:88%}.hero-trust{gap:6px}.section-head{align-items:start;flex-direction:column}.category-grid{grid-template-columns:1fr 1fr}.footer{flex-direction:column}}
